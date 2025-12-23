@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>生成图标</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #1a1a2e;
+            color: #f8f9fa;
+        }
+        .icon-preview {
+            display: inline-block;
+            margin: 10px;
+            text-align: center;
+            background: #2d2d44;
+            padding: 15px;
+            border-radius: 10px;
+        }
+        canvas {
+            display: block;
+            margin: 0 auto 10px;
+        }
+        button {
+            background: #8728E1;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        button:hover {
+            background: #9d3ff0;
+        }
+        h1 { color: #8728E1; }
+        .instructions {
+            background: #2d2d44;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>暗火纵生 - 图标生成器</h1>
+    
+    <div class="instructions">
+        <h3>使用说明：</h3>
+        <ol>
+            <li>点击每个图标下方的"下载"按钮</li>
+            <li>保存到 <code>icons/</code> 文件夹</li>
+            <li>至少需要下载 <strong>icon-192.png</strong> 和 <strong>icon-512.png</strong></li>
+        </ol>
+    </div>
+
+    <div id="icons-container"></div>
+
+    <script>
+        const sizes = [16, 32, 72, 96, 128, 144, 152, 167, 180, 192, 384, 512];
+        
+        function drawIcon(canvas, size) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = size;
+            canvas.height = size;
+            
+            const s = size / 512;
+            
+            // 黑色背景
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 0, size, size);
+            
+            // 紫色圆圈
+            ctx.strokeStyle = '#8728E1';
+            ctx.lineWidth = 20 * s;
+            ctx.beginPath();
+            ctx.arc(256 * s, 256 * s, 180 * s, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+        
+        function downloadIcon(canvas, size) {
+            const link = document.createElement('a');
+            link.download = `icon-${size}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+        
+        // 生成所有图标
+        const container = document.getElementById('icons-container');
+        
+        sizes.forEach(size => {
+            const div = document.createElement('div');
+            div.className = 'icon-preview';
+            
+            const canvas = document.createElement('canvas');
+            drawIcon(canvas, size);
+            
+            const label = document.createElement('div');
+            label.textContent = `${size}×${size}`;
+            
+            const btn = document.createElement('button');
+            btn.textContent = `下载 icon-${size}.png`;
+            btn.onclick = () => downloadIcon(canvas, size);
+            
+            if (size === 192 || size === 512) {
+                label.innerHTML = `${size}×${size} <span style="color:#ff6b35">★必需</span>`;
+            }
+            
+            div.appendChild(canvas);
+            div.appendChild(label);
+            div.appendChild(btn);
+            container.appendChild(div);
+        });
+    </script>
+</body>
+</html>

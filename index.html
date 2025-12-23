@@ -1,0 +1,516 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>暗火纵生</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="原创架空刑侦AU文字冒险游戏">
+    <meta name="theme-color" content="#8728E1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="暗火纵生">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="暗火纵生">
+    <meta name="msapplication-TileColor" content="#8728E1">
+    <meta name="msapplication-tap-highlight" content="no">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="icons/icon-16.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+    
+    <!-- Splash Screens for iOS -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    
+    <link rel="stylesheet" href="style.css">
+    <!-- 引入美术字体 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- 游戏开始页面 -->
+    <div class="title-screen" id="title-screen">
+        <div class="title-bg"></div>
+        <div class="title-content">
+            <div class="title-logo">
+                <span class="title-char char-1">暗</span>
+                <span class="title-char char-2">火</span>
+                <span class="title-char char-3">纵</span>
+                <span class="title-char char-4">生</span>
+            </div>
+            <div class="title-subtitle">
+                <span class="subtitle-word word-1">ARISE</span>
+                <span class="subtitle-word word-2">IN</span>
+                <span class="subtitle-word word-3">FIRE</span>
+            </div>
+            <nav class="title-menu">
+                <button class="title-menu-btn" id="btn-start-game" type="button" onclick="console.log('clicked'); if(window.startNewGame) { window.startNewGame(); } else { showAlert && showAlert('startNewGame not found'); }">
+                    <span class="menu-arrow">▶</span>
+                    <span class="menu-text" data-i18n="startGame">开始游戏</span>
+                </button>
+                <button class="title-menu-btn" id="btn-continue-game" type="button" onclick="window.continueFromSave && window.continueFromSave()">
+                    <span class="menu-arrow">▶</span>
+                    <span class="menu-text" data-i18n="continueGame">继续游戏</span>
+                </button>
+                <button class="title-menu-btn" id="btn-chapter-select" type="button" onclick="window.openChapterModal && window.openChapterModal()">
+                    <span class="menu-arrow">▶</span>
+                    <span class="menu-text" data-i18n="chapterSelect">章节选择</span>
+                </button>
+                <button class="title-menu-btn" id="btn-title-settings" type="button" onclick="window.openSettingsModal && window.openSettingsModal()">
+                    <span class="menu-arrow">▶</span>
+                    <span class="menu-text" data-i18n="settings">设置</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- 顶部信息栏容器 -->
+    <div class="top-info-bar">
+        <!-- 左侧：时间地点栏 -->
+        <header class="location-bar" id="location-bar">
+            <div class="location-content">
+                <span class="location-text" id="location-text"></span>
+            </div>
+        </header>
+    </div>
+
+    <!-- 主体区域 -->
+    <main class="game-container">
+        <!-- 文本区域（固定高度，可滚动） -->
+        <div class="story-area" id="story-area">
+            <div id="story" class="story-content">
+                <div class="header" style="display: none;">
+                    <h1>krisisis文游</h1>
+                    <h2 class="byline"></h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- 选项区域（固定在文本下方） -->
+        <div class="choices-area" id="choices-area"></div>
+    </main>
+
+    <!-- 底部导航栏 -->
+    <nav class="bottom-nav">
+        <button class="nav-btn" id="btn-menu" title="返回主页">
+            <span class="icon">↩️</span>
+            <span data-i18n="back">返回</span>
+        </button>
+        <button class="nav-btn" id="btn-saveload" title="存读档">
+            <span class="icon">💾</span>
+            <span data-i18n="save">存档</span>
+        </button>
+        <button class="nav-btn" id="btn-history" title="历史记录">
+            <span class="icon">📜</span>
+            <span data-i18n="history">历史</span>
+        </button>
+        <button class="nav-btn" id="btn-settings" title="设置">
+            <span class="icon">⚙️</span>
+            <span data-i18n="settings">设置</span>
+        </button>
+        <div class="nav-divider"></div>
+        <button class="nav-btn" id="btn-relations" title="人物关系">
+            <span class="icon">💕</span>
+            <span data-i18n="relations">关系</span>
+        </button>
+        <button class="nav-btn" id="btn-items" title="物品">
+            <span class="icon">🗃️</span>
+            <span data-i18n="items">物品</span>
+        </button>
+        <button class="nav-btn" id="btn-endings" title="结局">
+            <span class="icon">🎭</span>
+            <span data-i18n="endings">结局</span>
+        </button>
+        <button class="nav-btn" id="btn-guide" title="攻略">
+            <span class="icon">📖</span>
+            <span data-i18n="guide">攻略</span>
+        </button>
+    </nav>
+
+    <!-- 存读档弹窗 -->
+    <div class="modal-overlay" id="modal-saveload">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💾 <span data-i18n="save">存档</span></h3>
+                <button class="modal-close" id="close-saveload">×</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="save" data-i18n="tabSave">存档</button>
+                <button class="tab-btn" data-tab="load" data-i18n="tabLoad">读档</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-content active" id="tab-save">
+                    <div id="save-slots">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+                <div class="tab-content" id="tab-load">
+                    <div id="load-slots">
+                        <!-- 动态填充 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 人物关系弹窗 -->
+    <div class="modal-overlay" id="modal-relations">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>💕 <span data-i18n="relations">人物关系</span></h3>
+                <button class="modal-close" id="close-relations">×</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="relations-main" data-i18n="tabMainChars">主要角色</button>
+                <button class="tab-btn" data-tab="relations-side" data-i18n="tabSideChars">其他角色</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-content active" id="tab-relations-main">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-relations-side">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 物品/证据弹窗 -->
+    <div class="modal-overlay" id="modal-items">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>🗃️ <span data-i18n="items">物品</span></h3>
+                <button class="modal-close" id="close-items">×</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="items-items" data-i18n="tabItems">物品</button>
+                <button class="tab-btn" data-tab="items-main-evidence" data-i18n="tabMainEvidence">主要证据</button>
+                <button class="tab-btn" data-tab="items-other-evidence" data-i18n="tabOtherEvidence">其他证据</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-content active" id="tab-items-items">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-items-main-evidence">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-items-other-evidence">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结局弹窗 -->
+    <div class="modal-overlay" id="modal-endings">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>🎭 <span data-i18n="endings">结局</span></h3>
+                <button class="modal-close" id="close-endings">×</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" data-tab="endings-main" data-i18n="tabMainEndings">主线</button>
+                <button class="tab-btn" data-tab="endings-wilson" data-i18n="tabWilson">Wilson</button>
+                <button class="tab-btn" data-tab="endings-vezalius" data-i18n="tabVezalius">Vezalius</button>
+                <button class="tab-btn" data-tab="endings-claude" data-i18n="tabClaude">Claude</button>
+                <button class="tab-btn" data-tab="endings-krisis" data-i18n="tabKrisis">Krisis</button>
+                <button class="tab-btn" data-tab="endings-krisisis" data-i18n="tabKrisisis">Krisisis</button>
+            </div>
+            <div class="modal-body">
+                <div class="tab-content active" id="tab-endings-main">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-endings-wilson">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-endings-claude">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-endings-vezalius">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-endings-krisis">
+                    <!-- 动态填充 -->
+                </div>
+                <div class="tab-content" id="tab-endings-krisisis">
+                    <!-- 动态填充 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 攻略弹窗 -->
+    <div class="modal-overlay" id="modal-guide">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📖 <span data-i18n="guide">攻略</span></h3>
+                <button class="modal-close" id="close-guide">×</button>
+            </div>
+            <div class="modal-body" id="guide-content">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal-overlay" id="modal-settings">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ <span data-i18n="settings">设置</span></h3>
+                <button class="modal-close" id="close-settings">×</button>
+            </div>
+            <div class="modal-body">
+                <!-- 音量设置 -->
+                <div class="settings-section">
+                    <div class="settings-row">
+                        <span class="settings-label">🔊 <span data-i18n="sound">音量</span></span>
+                        <div class="settings-control">
+                            <label class="switch-toggle">
+                                <input type="checkbox" id="sound-toggle" checked>
+                                <span class="switch-slider"></span>
+                                <span class="switch-label on" data-i18n="on">开</span>
+                                <span class="switch-label off" data-i18n="off">关</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="settings-row">
+                        <span class="settings-label"><span data-i18n="volume">音量大小</span></span>
+                        <div class="settings-control slider-control">
+                            <input type="range" id="volume-slider" min="0" max="100" value="60" class="settings-slider">
+                            <span class="slider-value" id="volume-value">60%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 显示设置 -->
+                <div class="settings-section">
+                    <div class="settings-row">
+                        <span class="settings-label">🌓 <span data-i18n="theme">主题</span></span>
+                        <div class="settings-control">
+                            <label class="switch-toggle theme-switch">
+                                <input type="checkbox" id="theme-toggle">
+                                <span class="switch-slider"></span>
+                                <span class="switch-label on">🌙</span>
+                                <span class="switch-label off">☀️</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 语言设置 -->
+                <div class="settings-section">
+                    <div class="settings-row">
+                        <span class="settings-label">🌐 <span data-i18n="language">语言</span></span>
+                        <div class="settings-control">
+                            <div class="lang-selector" id="lang-selector">
+                                <button class="lang-btn active" data-lang="zh">中文</button>
+                                <button class="lang-btn" data-lang="en">EN</button>
+                                <button class="lang-btn" data-lang="ja">日本語</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="settings-note" id="lang-note" data-i18n="langNote">※ 目前只有中文，故事内容暂时不能显示其他语言，请等待更新</div>
+                </div>
+
+                <!-- 制作信息 -->
+                <div class="settings-divider"></div>
+                <div class="settings-section credits-section">
+                    <div class="credits-title" data-i18n="credits">制作信息</div>
+                    <div class="credits-content" id="credits-content">
+                        <!-- 通过 JS 动态填充，可自定义 -->
+                    </div>
+                </div>
+
+                <!-- 数值调整（一周目通关后解锁） -->
+                <div class="settings-divider" id="stat-adjust-divider" style="display: none;"></div>
+                <div class="settings-section" id="stat-adjust-section" style="display: none;">
+                    <div class="settings-row">
+                        <span class="settings-label">🎮 数值调整</span>
+                        <div class="settings-control">
+                            <button class="stat-adjust-btn" id="stat-adjust-btn">打开</button>
+                        </div>
+                    </div>
+                    <div class="settings-hint">调整角色好感度/信任度（多周目解锁不同结局）</div>
+                </div>
+
+                <!-- 清除缓存 -->
+                <div class="settings-divider"></div>
+                <div class="settings-section">
+                    <div class="settings-row">
+                        <span class="settings-label">🗑️ <span data-i18n="clearCache">清除缓存</span></span>
+                        <div class="settings-control">
+                            <button class="clear-cache-btn" id="clear-cache-btn" data-i18n="clearCacheBtn">清除</button>
+                        </div>
+                    </div>
+                    <div class="settings-hint" data-i18n="clearCacheHint">清除所有存档和设置数据</div>
+                    <div class="settings-hint" data-i18n="clearCacheNote">※ 如果页面不显示文本，请点击清除缓存</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 数值调整弹窗 -->
+    <div class="modal-overlay" id="modal-stat-adjust">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>🎮 数值调整</h3>
+                <button class="modal-close" id="close-stat-adjust">×</button>
+            </div>
+            <div class="modal-body" id="stat-adjust-content">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 章节选择弹窗 -->
+    <div class="modal-overlay" id="modal-chapter">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📑 章节选择</h3>
+                <button class="modal-close" id="close-chapter">×</button>
+            </div>
+            <div class="modal-body" id="chapter-content">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史记录弹窗 -->
+    <div class="modal-overlay" id="modal-history">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3>📜 <span data-i18n="history">历史记录</span></h3>
+                <button class="modal-close" id="close-history">×</button>
+            </div>
+            <div class="modal-body" id="history-content">
+                <!-- 动态填充 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 章节标题动画 -->
+    <div class="chapter-overlay" id="chapter-overlay">
+        <div class="chapter-title" id="chapter-title-text">序章</div>
+        <div class="chapter-line"></div>
+        <div class="chapter-subtitle" id="chapter-subtitle-text"></div>
+    </div>
+
+    <!-- 结局详情弹窗 -->
+    <div class="modal-overlay" id="modal-ending-detail">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3 id="ending-detail-title">结局名称</h3>
+                <button class="modal-close" id="close-ending-detail">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="ending-detail-body" class="ending-summary">结局梗概内容...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 数值变化提示容器 -->
+    <div class="stat-notifications" id="stat-notifications"></div>
+
+    <!-- 自定义确认弹窗 -->
+    <div class="custom-dialog-overlay" id="custom-dialog">
+        <div class="custom-dialog">
+            <div class="custom-dialog-content">
+                <p class="custom-dialog-message" id="dialog-message">确认信息</p>
+            </div>
+            <div class="custom-dialog-buttons">
+                <button class="custom-dialog-btn btn-cancel" id="dialog-cancel" data-i18n="cancel">取消</button>
+                <button class="custom-dialog-btn btn-confirm" id="dialog-confirm" data-i18n="confirm">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义提示弹窗（只有确认按钮） -->
+    <div class="custom-dialog-overlay" id="custom-alert">
+        <div class="custom-dialog">
+            <div class="custom-dialog-content">
+                <p class="custom-dialog-message" id="alert-message">提示信息</p>
+            </div>
+            <div class="custom-dialog-buttons">
+                <button class="custom-dialog-btn btn-confirm" id="alert-confirm" data-i18n="confirm">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自定义输入弹窗（用于存档命名） -->
+    <div class="custom-dialog-overlay" id="custom-prompt">
+        <div class="custom-dialog">
+            <div class="custom-dialog-content">
+                <p class="custom-dialog-message" id="prompt-message">请输入存档名称</p>
+                <input type="text" class="custom-dialog-input" id="prompt-input" placeholder="自定义名称（可留空）" maxlength="20">
+            </div>
+            <div class="custom-dialog-buttons">
+                <button class="custom-dialog-btn btn-cancel" id="prompt-cancel" data-i18n="cancel">取消</button>
+                <button class="custom-dialog-btn btn-confirm" id="prompt-confirm" data-i18n="confirm">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="ink.js"></script>
+    <script src="krss.js"></script>
+    <script src="main.js"></script>
+    
+    <!-- PWA Service Worker 注册 -->
+    <script>
+        // 注册 Service Worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function() {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker 注册成功:', registration.scope);
+                        
+                        // 检查更新
+                        registration.addEventListener('updatefound', function() {
+                            var newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', function() {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // 有新版本可用
+                                    console.log('发现新版本，请刷新页面');
+                                }
+                            });
+                        });
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker 注册失败:', err);
+                    });
+            });
+        }
+
+        // 处理 iOS 添加到主屏幕的提示
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        var isInStandaloneMode = ('standalone' in window.navigator) && (window.navigator.standalone);
+        
+        // 如果是 iOS 且不在独立模式，可以显示安装提示
+        if (isIOS && !isInStandaloneMode) {
+            // 可以在这里添加自定义的安装提示 UI
+            console.log('iOS 用户可以点击分享按钮，然后选择"添加到主屏幕"');
+        }
+
+        // 处理 Android/Chrome 的安装提示
+        var deferredPrompt;
+        window.addEventListener('beforeinstallprompt', function(e) {
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('可以安装为 App');
+            // 可以在这里显示自定义的安装按钮
+        });
+    </script>
+</body>
+</html>
